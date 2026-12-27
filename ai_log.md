@@ -11,6 +11,7 @@ I used Claude throughout this project. It wrote much of the code. I set the dupl
 | Experiment | First chose orders as the success metric | Wrote the analysis and argued for margin instead |
 | Dashboard | Ran and deployed it | Wrote the code |
 | Memo and report | Made the decision, wrote the first memo draft | Suggested the options, edited the memo, drafted this report |
+| README and bonus | Reviewed them | Wrote both |
 
 ## How the work was checked
 
