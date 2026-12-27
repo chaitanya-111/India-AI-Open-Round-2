@@ -43,6 +43,7 @@ answer("Q5. On-time % since launch", """
     GROUP BY is_night
     ORDER BY is_night
 """)
+
 # ---------- Margin (Q6 and Q7) ----------
 # Net revenue = 22% of (GMV - discount) + delivery fee   (cost_sheet.json)
 # Order margin = net revenue - rider cost for that hour - packaging
@@ -121,4 +122,36 @@ answer("Q9. Refund rate since launch (% of GMV)", """
     WHERE is_since_launch
     GROUP BY is_night
     ORDER BY is_night
+""")
+
+answer("Q10. Duplicate order rows removed", """
+    SELECT count(*) - count(DISTINCT order_id) AS duplicate_rows
+    FROM raw_orders
+""")
+
+answer("Q11. Raw rows with UTC timestamps", """
+    SELECT count(*) AS utc_rows
+    FROM raw_orders
+    WHERE created_at LIKE '%Z'
+""")
+
+answer("Q12. Night orders per assigned user, and lift", """
+    WITH per_group AS (
+        SELECT e.experiment_group,
+               count(DISTINCT e.customer_id) AS users,
+               count(o.order_id) AS night_orders
+        FROM read_csv('data/experiment_assignment.csv') e
+        LEFT JOIN clean_orders o
+               ON o.customer_id = e.customer_id AND o.is_since_launch AND o.is_night
+        GROUP BY e.experiment_group
+    ),
+    rates AS (
+        SELECT max(night_orders / users) FILTER (experiment_group = 'free_delivery') AS free_delivery,
+               max(night_orders / users) FILTER (experiment_group = 'control') AS control
+        FROM per_group
+    )
+    SELECT round(free_delivery, 4) AS free_delivery,
+           round(control, 4) AS control,
+           round(100 * (free_delivery / control - 1), 2) AS lift_pct
+    FROM rates
 """)
